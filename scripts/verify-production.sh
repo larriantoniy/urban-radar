@@ -63,13 +63,16 @@ raise SystemExit(0 if state == "connected" else 1)
 
 wait_for_gateway_telegram_connected() {
   local attempt output=''
+
   for attempt in $(seq 1 15); do
     if output="$(gateway_telegram_connected 2>&1)"; then
       printf '%s\n' "$output"
       return 0
     fi
+
     sleep 2
   done
+
   printf '%s\n' "${output:-telegram adapter: runtime status unavailable}" >&2
   return 1
 }
