@@ -50,6 +50,21 @@ func TestParseArticle(t *testing.T) {
 	}
 }
 
+func TestParseArticleDivContent(t *testing.T) {
+	body, err := os.ReadFile("testdata/article_div_content.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := ParseArticle(strings.NewReader(string(body)), "https://tgl.ru/news/item/25905-example/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "Проект благоустройства городской территории.\n\nНа площадке установят спортивное и детское оборудование."
+	if got.Text != want {
+		t.Fatalf("text = %q, want %q", got.Text, want)
+	}
+}
+
 func TestParseListRejectsMissingStructure(t *testing.T) {
 	if _, err := ParseList(strings.NewReader("<html></html>"), "https://tgl.ru/"); err == nil {
 		t.Fatal("expected error")

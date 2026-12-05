@@ -163,18 +163,20 @@ func ParseArticle(r io.Reader, rawURL string) (Article, error) {
 	if err != nil {
 		return Article{}, fmt.Errorf("tgl article date %q: %w", textContent(date), err)
 	}
-	var paragraphs []string
+	var blocks []string
 	for child := root.FirstChild; child != nil; child = child.NextSibling {
-		if child.Type == html.ElementNode && child.Data == "p" && !hasClass(child, "date") {
+		if child.Type == html.ElementNode &&
+			(child.Data == "p" || child.Data == "div" || child.Data == "blockquote" || child.Data == "li") &&
+			!hasClass(child, "date") && !hasClass(child, "pic") {
 			if value := normalize(textContent(child)); value != "" {
-				paragraphs = append(paragraphs, value)
+				blocks = append(blocks, value)
 			}
 		}
 	}
-	if len(paragraphs) == 0 {
+	if len(blocks) == 0 {
 		return Article{}, fmt.Errorf("tgl article: text not found")
 	}
-	return Article{Title: normalize(textContent(title)), PublishedAt: published, URL: rawURL, Text: strings.Join(paragraphs, "\n\n")}, nil
+	return Article{Title: normalize(textContent(title)), PublishedAt: published, URL: rawURL, Text: strings.Join(blocks, "\n\n")}, nil
 }
 
 func firstByClass(n *html.Node, class string) *html.Node {
